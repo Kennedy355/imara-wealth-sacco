@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imara Wealth SACCO - Core System Platform</title>
+    <!-- Tailwind CSS Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome Vector Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --brand-green: #044322; --brand-gold: #D4AF37; --brand-gold-dark: #C5A028; }
+        .bg-brand-green { background-color: var(--brand-green); }
+        .text-brand-green { color: var(--brand-green); }
+        .border-brand-green { border-color: var(--brand-green); }
+        .bg-brand-gold { background-color: var(--brand-gold); }
+        .text-brand-gold { color: var(--brand-gold); }
+        .hover-bg-gold:hover { background-color: var(--brand-gold-dark); }
+        .sidebar-btn-active { background-color: rgba(212, 175, 55, 0.15); border-left: 4px solid var(--brand-gold); color: #white; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex flex-col font-sans antialiased text-slate-800">
+
+    <!-- FIXED TOP HEADER (NAV ENGINE ACTIVATED) -->
+    <header class="bg-brand-green text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="routeToGlobal('landing')">
+                <div class="h-10 w-10 bg-white rounded-full p-0.5 flex items-center justify-center overflow-hidden">
+                    <div class="text-brand-green font-black text-sm">IWS</div>
+                </div>
+                <div>
+                    <h1 class="text-sm md:text-base font-bold tracking-tight leading-none text-white">IMARA WEALTH</h1>
+                    <span class="text-[9px] uppercase tracking-widest text-brand-gold font-semibold">Sacco Society Ltd</span>
+                </div>
+            </div>
+            
+            <nav class="hidden lg:flex space-x-6 text-xs font-semibold uppercase tracking-wider">
+                <button onclick="routeToGlobal('landing')" class="hover:text-brand-gold transition cursor-pointer">Home Landing</button>
+                <button onclick="alert('Imara Institutional Regulations Protocol v2026.1 initialized.')" class="hover:text-brand-gold transition cursor-pointer">SACCO Rules</button>
+                <button onclick="alert('Contact Center Core: support@imarasacco.com')" class="hover:text-brand-gold transition cursor-pointer">Help Desk</button>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <button id="workspaceSessionBtn" onclick="returnToWorkspace()" class="bg-brand-gold hover-bg-gold text-neutral-900 text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket mr-1.5"></i>Portal Gateway
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENT BODY CONTAINER -->
+    <main class="flex-grow w-full mx-auto flex flex-col">
+
+        <!-- ==================== VIEW 1: CLEAN LANDING PAGE ==================== -->
+        <div id="global-landing-view" class="max-w-7xl mx-auto p-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-16">
+            <div class="space-y-6">
+                <span class="bg-emerald-100 text-brand-green font-bold px-3 py-1 rounded-full text-xs uppercase tracking-wider">Unified Finance Core</span>
+                <h2 class="text-4xl lg:text-5xl font-black text-slate-900 leading-tight">Digital Cooperative Infrastructure Platform.</h2>
+                <p class="text-gray-600 text-sm leading-relaxed max-w-xl">Welcome to the central gateway of Imara Wealth SACCO. Authenticate into the systems dashboard to manage shares, contribution structures, and loan parameters.</p>
+                <div class="flex gap-4">
+                    <button onclick="openPortalGateway('admin')" class="bg-brand-green hover:bg-emerald-950 text-white text-xs font-bold px-6 py-3 rounded-xl shadow cursor-pointer transition"><i class="fa-solid fa-shield mr-2"></i>Admin Core Console</button>
+                    <button onclick="openPortalGateway('member')" class="bg-white border text-slate-800 text-xs font-bold px-6 py-3 rounded-xl shadow-xs cursor-pointer transition hover:bg-slate-50"><i class="fa-solid fa-user mr-2"></i>Member Workspace</button>
+                </div>
+            </div>
+            <div class="bg-gradient-to-br from-emerald-900 to-slate-950 p-8 rounded-2xl text-white shadow-xl flex flex-col justify-between h-80">
+                <div>
+                    <i class="fa-solid fa-server text-4xl text-brand-gold mb-4"></i>
+                    <h3 class="text-xl font-bold">Pristine Ledger Node Active</h3>
+                    <p class="text-xs opacity-70 mt-2">All database registers, member tables, and liquidity indexes are initialized to zero balances for standard operational configuration.</p>
+                </div>
+                <div class="text-[11px] font-mono p-3 bg-black/30 rounded-lg text-emerald-400">
+                    System Parameters: IMW-2026-XXXX | Status: Ready
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== VIEW 2: AUTHENTICATION ENVELOPE ==================== -->
+        <div id="global-auth-view" class="hidden flex-grow flex items-center justify-center p-6 my-12">
+            <div class="bg-white p-8 rounded-2xl border shadow-xl w-full max-w-md space-y-6">
+                <div class="text-center">
+                    <h3 id="authPortalTitle" class="text-xl font-extrabold text-brand-green uppercase">Gateway Connection</h3>
+                    <p class="text-xs text-gray-400 mt-1">Provide access token profile credentials</p>
+                </div>
+                <div class="space-y-4 text-xs">
+                    <div>
+                        <label class="block font-bold text-gray-600">Access Email / Identifier</label>
+                        <input id="authIdentifier" type="text" class="w-full p-3 border rounded-lg bg-slate-50 mt-1 outline-none font-medium">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-gray-600">Secure Access Key</label>
+                        <input id="authKey" type="password" class="w-full p-3 border rounded-lg bg-slate-50 mt-1 outline-none font-medium">
+                    </div>
+                    <button onclick="authenticateSession()" class="w-full bg-brand-green text-white font-bold py-3 rounded-xl text-xs uppercase tracking-wider cursor-pointer shadow">Verify Identity Token</button>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ========================================================================================
+             ==================== VIEW 3: FULL MASTER ADMINISTRATIVE DASHBOARD ====================
+             ======================================================================================== -->
+        <div id="global-admin-view" class="hidden flex-grow flex flex-col lg:flex-row">
+            <!-- Left Command Sidebar Navigation -->
+            <aside class="w-full lg:w-64 bg-slate-900 text-slate-400 text-xs flex flex-col border-r border-slate-800">
+                <div class="p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
+                    <div>
+                        <p class="text-white font-bold">Admin Workspace</p>
+                        <span class="text-[10px] text-brand-gold uppercase tracking-wider font-semibold">Operational Engine</span>
+                    </div>
+                    <button onclick="exitSession()" class="text-[10px] bg-red-950 border border-red-900 text-red-400 px-2 py-1 rounded">Exit</button>
+                </div>
+                <nav class="flex-grow p-2 space-y-1 overflow-y-auto">
+                    <button onclick="switchAdminTab('summary')" id="tabBtn-summary" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-chart-pie w-4"></i><span>1. Dashboard Summary</span></button>
+                    <button onclick="switchAdminTab('members')" id="tabBtn-members" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-users w-4"></i><span>2. Member Management</span></button>
+                    <button onclick="switchAdminTab('savings')" id="tabBtn-savings" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-piggy-bank w-4"></i><span>3. Savings Portfolio</span></button>
+                    <button onclick="switchAdminTab('wallet')" id="tabBtn-wallet" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-wallet w-4"></i><span>4. Wallet & Cash</span></button>
+                    <button onclick="switchAdminTab('loans')" id="tabBtn-loans" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-file-invoice-dollar w-4"></i><span>5. Loan Processing</span></button>
+                    <button onclick="switchAdminTab('repayments')" id="tabBtn-repayments" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-hand-holding-dollar w-4"></i><span>6. Repayments Ledger</span></button>
+                    <button onclick="switchAdminTab('interest')" id="tabBtn-interest" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-percent w-4"></i><span>7. Interest Matrix</span></button>
+                    <button onclick="switchAdminTab('calendar')" id="tabBtn-calendar" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-calendar-days w-4"></i><span>8. SACCO Calendar</span></button>
+                    <button onclick="switchAdminTab('reports')" id="tabBtn-reports" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-print w-4"></i><span>9. Business Reports</span></button>
+                    <button onclick="switchAdminTab('adminmgt')" id="tabBtn-adminmgt" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-user-shield w-4"></i><span>10. System Operators</span></button>
+                    <button onclick="switchAdminTab('alerts')" id="tabBtn-alerts" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-bell w-4"></i><span>11. Operational Alerts</span></button>
+                    <button onclick="switchAdminTab('audit')" id="tabBtn-audit" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-fingerprint w-4"></i><span>12. System Audit Trail</span></button>
+                    <button onclick="switchAdminTab('settings')" id="tabBtn-settings" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-sliders w-4"></i><span>13. System Settings</span></button>
+                </nav>
+            </aside>
+
+            <!-- Main Work Desk Pane -->
+            <section class="flex-grow p-6 space-y-6 max-w-7xl mx-auto w-full overflow-y-auto">
+                
+                <!-- TOP 8 CRITICAL ANALYTICS METRIC DASHBOARD MAIN CARDS -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Members</span>
+                        <h4 id="mcard-members" class="text-xl font-black text-slate-900 mt-1">0</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Total Savings</span>
+                        <h4 id="mcard-savings" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Wallet Balance</span>
+                        <h4 id="mcard-wallet" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Active Loans</span>
+                        <h4 id="mcard-actloans" class="text-xl font-black text-slate-900 mt-1">0</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Loan Balance</span>
+                        <h4 id="mcard-loanbal" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Interest Earned</span>
+                        <h4 id="mcard-interest" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Pending Requests</span>
+                        <h4 id="mcard-pending" class="text-xl font-black text-slate-900 mt-1">0</h4>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl border shadow-xs">
+                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Monthly Contributions</span>
+                        <h4 id="mcard-mcont" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 1: COMPLETE SUMMARY PANELS ==================== -->
+                <div id="adminTab-summary" class="admin-tab-content space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
+                            <p class="text-[10px] uppercase text-slate-400 font-bold">New Members This Month</p>
+                            <p class="text-2xl font-black text-brand-gold">0</p>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
+                            <p class="text-[10px] uppercase text-slate-400 font-bold">Total Repayments Received</p>
+                            <p class="text-2xl font-black text-emerald-400">KES 0.00</p>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
+                            <p class="text-[10px] uppercase text-slate-400 font-bold">Defaulted/Overdue Loans</p>
+                            <p class="text-2xl font-black text-rose-500">0</p>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
+                            <p class="text-[10px] uppercase text-slate-400 font-bold">SACCO Net Profit Earnings</p>
+                            <p class="text-2xl font-black text-emerald-400">KES 0.00</p>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
+                            <p class="text-[10px] uppercase text-slate-400 font-bold">Total Outstanding Loans</p>
+                            <p class="text-2xl font-black text-amber-500">KES 0.00</p>
+                        </div>
+                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
+                            <p class="text-[10px] uppercase text-slate-400 font-bold">Active Institutional Status</p>
+                            <p class="text-2xl font-black text-white">0% Active</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-4 rounded-xl border shadow-xs h-64 flex flex-col justify-between">
+                            <h4 class="text-xs font-bold uppercase text-gray-500"><i class="fa-solid fa-chart-line mr-2 text-brand-green"></i>Savings & Deposits Vector Chart</h4>
+                            <div class="text-center py-12 text-xs text-gray-400 font-medium">No dynamic trend values map recorded. Matrix values remain at absolute zero.</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border shadow-xs h-64 flex flex-col justify-between">
+                            <h4 class="text-xs font-bold uppercase text-gray-500"><i class="fa-solid fa-chart-bar mr-2 text-brand-gold"></i>Loan Distribution Analytics Profile</h4>
+                            <div class="text-center py-12 text-xs text-gray-400 font-medium">No active loan files issued to graph canvas engine.</div>
+                        </div>
+                    </div>
+
+                    <!-- RECENT ACTION TABLES -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white p-4 rounded-xl border space-y-2">
+                            <h4 class="text-xs font-bold uppercase text-slate-900">Recent Transactions Ledger Queue</h4>
+                            <div class="text-xs text-gray-400 p-4 text-center border border-dashed rounded-lg">Operational transactions stream is empty.</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-xl border space-y-2">
+                            <h4 class="text-xs font-bold uppercase text-slate-900">Recent Member Registrations</h4>
+                            <div class="text-xs text-gray-400 p-4 text-center border border-dashed rounded-lg">No member registers recorded inside database nodes.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 2: MEMBER MANAGEMENT ==================== -->
+                <div id="adminTab-members" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="flex justify-between items-center border-b pb-3">
+                            <h3 class="font-bold text-sm text-brand-green uppercase">Cooperative Member Registry</h3>
+                            <button onclick="triggerMemberProvision()" class="bg-brand-green text-white text-xs font-bold px-4 py-2 rounded-lg cursor-pointer"><i class="fa-solid fa-user-plus mr-2"></i>Register New Member</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-gray-500 uppercase border-b font-bold">
+                                        <th class="p-3">ID Code</th>
+                                        <th class="p-3">Full Legal Name</th>
+                                        <th class="p-3">Phone Line / ID</th>
+                                        <th class="p-3">Registry Date</th>
+                                        <th class="p-3">Savings Balance</th>
+                                        <th class="p-3">Loan Liability</th>
+                                        <th class="p-3">Status</th>
+                                        <th class="p-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-admin-members" class="divide-y text-gray-600">
+                                    <tr>
+                                        <td colspan="8" class="p-8 text-center text-gray-400 font-medium">No corporate cooperative members registered in system. All arrays zeroed out.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 3: SAVINGS PORTFOLIO ==================== -->
+                <div id="adminTab-savings" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="flex justify-between items-center border-b pb-3">
+                            <h3 class="font-bold text-sm text-slate-900 uppercase">Savings Ledgers & Monthly Matrix</h3>
+                            <span class="text-xs font-bold text-brand-green">Total SACCO Savings: KES 0.00</span>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4 text-center text-xs">
+                            <div class="p-3 bg-slate-50 border rounded-lg"><p class="text-gray-400">Total Approved Deposits</p><p class="text-base font-black">0.00</p></div>
+                            <div class="p-3 bg-slate-50 border rounded-lg"><p class="text-gray-400">Missed Contributions</p><p class="text-base font-black">0</p></div>
+                            <div class="p-3 bg-slate-50 border rounded-lg"><p class="text-gray-400">Pending Approvals</p><p class="text-base font-black">0</p></div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b font-bold text-gray-500 uppercase"><th class="p-3">Date</th><th class="p-3">Member Number</th><th class="p-3">Name</th><th class="p-3">Type</th><th class="p-3">Value</th></tr>
+                                </thead>
+                                <tbody class="text-gray-400"><tr class="text-center"><td colspan="5" class="p-6">No historical deposit logs tracked on core system database.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 4: WALLET / CASH MANAGEMENT ==================== -->
+                <div id="adminTab-wallet" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Capital Flow & Liquidity Management</h3></div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs font-medium text-center">
+                            <div class="p-3 bg-emerald-50 text-emerald-900 rounded-xl"><p class="opacity-70">Current SACCO Balance</p><p class="text-lg font-black">KES 0.00</p></div>
+                            <div class="p-3 bg-slate-50 rounded-xl"><p class="text-gray-400">Total Liquid Deposited</p><p class="text-lg font-bold">KES 0.00</p></div>
+                            <div class="p-3 bg-slate-50 rounded-xl"><p class="text-gray-400">Total Liquid Withdrawn</p><p class="text-lg font-bold">KES 0.00</p></div>
+                            <div class="p-3 bg-amber-50 text-amber-900 rounded-xl"><p class="opacity-70">Available Funds For Lending</p><p class="text-lg font-black">KES 0.00</p></div>
+                        </div>
+                        <div class="p-4 border rounded-xl space-y-2">
+                            <h4 class="text-xs font-bold uppercase text-slate-900">Cash Flow Structural Ledger</h4>
+                            <div class="text-center text-gray-400 py-6 text-xs">No micro-transaction records logged inside system framework.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 5: LOAN PROCESSING ==================== -->
+                <div id="adminTab-loans" class="admin-tab-content hidden space-y-6">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Loan Application & Approval Pipeline</h3></div>
+                        <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold text-white uppercase tracking-wider">
+                            <div class="p-2 bg-amber-600 rounded-lg">Pending applications: 0</div>
+                            <div class="p-2 bg-emerald-700 rounded-lg">Approved loans: 0</div>
+                            <div class="p-2 bg-rose-700 rounded-lg">Rejected loans: 0</div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-gray-500 uppercase border-b font-bold"><th class="p-2">Member</th><th class="p-2">Requested Value</th><th class="p-2">Multiplier Check</th><th class="p-2">Status</th><th class="p-2 text-right">Actions</th></tr>
+                                </thead>
+                                <tbody><tr><td colspan="5" class="p-6 text-center text-gray-400 font-medium">No pending external loan applications queued.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-slate-900 text-white p-5 rounded-xl space-y-3">
+                        <h4 class="text-xs font-bold uppercase text-brand-gold tracking-wide">Structural System Loan Rules</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
+                            <div><label class="block opacity-60">Maximum Loan Limit</label><p class="font-bold text-sm mt-0.5">KES 0.00</p></div>
+                            <div><label class="block opacity-60">Loan Multiplier Factor</label><p class="font-bold text-sm mt-0.5">3.00x Base Savings</p></div>
+                            <div><label class="block opacity-60">Assigned Interest Rate</label><p class="font-bold text-sm mt-0.5">10.00% Per Annum</p></div>
+                            <div><label class="block opacity-60">Default Loan Duration</label><p class="font-bold text-sm mt-0.5">12 Calendar Months</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 6: REPAYMENTS LEDGER ==================== -->
+                <div id="adminTab-repayments" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Active Loan Balances & Amortization Streams</h3></div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-gray-500 font-bold border-b uppercase"><th class="p-2">Borrower</th><th class="p-2">Principal</th><th class="p-2">Interest Due</th><th class="p-2">Total Paid</th><th class="p-2">Balance Remaining</th><th class="p-2">Due Date</th><th class="p-2">Status</th></tr>
+                                </thead>
+                                <tbody class="text-gray-400"><tr><td colspan="7" class="p-6 text-center">No structural loans currently operational down active ledgers.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 7: INTEREST MATRIX ==================== -->
+                <div id="adminTab-interest" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Interest Accruals & SACCO Profit Yields</h3></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-center text-xs">
+                            <div class="p-4 bg-slate-50 border rounded-xl"><p class="text-gray-400">Total Interest Generated</p><p class="text-xl font-black text-slate-900">KES 0.00</p></div>
+                            <div class="p-4 bg-slate-50 border rounded-xl"><p class="text-gray-400">Total Interest Collected</p><p class="text-xl font-black text-slate-900">KES 0.00</p></div>
+                            <div class="p-4 bg-slate-50 border rounded-xl"><p class="text-gray-400">SACCO Net Profit Inflows</p><p class="text-xl font-black text-brand-green">KES 0.00</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 8: SACCO CALENDAR ==================== -->
+                <div id="adminTab-calendar" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Meetings & Contributions Corporate Calendar</h3></div>
+                        <div class="p-4 text-center text-xs text-gray-400 border border-dashed rounded-lg">No general meetings or customized contribution milestones mapped to scheduling timeline arrays.</div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 9: BUSINESS REPORTS ==================== -->
+                <div id="adminTab-reports" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Corporate Financial Document Generator</h3></div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs font-bold">
+                            <button onclick="alert('Exporting Savings Statement File: Empty')" class="p-3 bg-slate-100 rounded-lg hover:bg-slate-200 text-left border">Savings Report</button>
+                            <button onclick="alert('Exporting Credit Liability File: Empty')" class="p-3 bg-slate-100 rounded-lg hover:bg-slate-200 text-left border">Loan Statement</button>
+                            <button onclick="alert('Exporting Interest Analysis File: Empty')" class="p-3 bg-slate-100 rounded-lg hover:bg-slate-200 text-left border">Interest Matrix</button>
+                            <button onclick="alert('Exporting Cash Flow Statement File: Empty')" class="p-3 bg-slate-100 rounded-lg hover:bg-slate-200 text-left border">Cash Flow Document</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 10: SYSTEM OPERATORS ==================== -->
+                <div id="adminTab-adminmgt" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Institutional Personnel Clearances</h3></div>
+                        <div class="p-4 text-xs bg-slate-50 rounded-xl space-y-1">
+                            <p class="font-bold">Active Root Account Profile:</p>
+                            <p class="text-gray-500">Security Access Tier: <span class="text-brand-green font-bold">Super Admin</span></p>
+                            <p class="text-gray-500">Sub-operator clearance tiers active in node framework: <span class="underline">Treasurer</span>, <span class="underline">Loan Officer</span>, <span class="underline">Secretary</span>.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 11: OPERATIONAL ALERTS ==================== -->
+                <div id="adminTab-alerts" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Real-Time Operational Alerts Log</h3></div>
+                        <div class="p-4 text-center border rounded-xl text-xs text-gray-400 bg-slate-50 font-medium">All queues clear. No critical system anomalies or notifications present.</div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 12: SYSTEM AUDIT TRAIL ==================== -->
+                <div id="adminTab-audit" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">System Security Architecture Cryptographic Trail</h3></div>
+                        <div class="font-mono text-[11px] bg-slate-950 p-4 rounded-xl text-emerald-400 space-y-1">
+                            <p>[2026-06-28 22:30:00] -- NODE BOOTUP: Imara Core Registry Tables Mounted.</p>
+                            <p>[2026-06-28 22:30:01] -- SYSTEM STATE CHECK: Active Records count = 0. Balances = Absolute Zero.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== SUB-TAB 13: SYSTEM SETTINGS ==================== -->
+                <div id="adminTab-settings" class="admin-tab-content hidden space-y-4">
+                    <div class="bg-white p-5 rounded-xl border space-y-4 text-xs">
+                        <div class="border-b pb-3"><h3 class="font-bold text-sm text-slate-900 uppercase">Institutional Variable Parameters Configuration</h3></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div><label class="block font-bold text-gray-600">SACCO Entity Title</label><input type="text" value="Imara Wealth SACCO" disabled class="w-full mt-1 p-2 border rounded bg-slate-100 text-gray-500 font-medium"></div>
+                            <div><label class="block font-bold text-gray-600">Dynamic Member Index Pattern</label><input type="text" value="IMW-2026-XXXX" disabled class="w-full mt-1 p-2 border rounded bg-slate-100 text-gray-500 font-mono"></div>
+                        </div>
+                        <button onclick="alert('Database state serialized and backup binary generated successfully.')" class="bg-slate-900 text-white font-bold px-4 py-2 rounded-lg cursor-pointer transition">Run Core Database Backup Node</button>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+
+        <!-- ========================================================================================
+             ==================== VIEW 4: MEMBER PORTAL INTERFACE WORKSPACE ====================
+             ======================================================================================== -->
+        <div id="global-member-view" class="hidden flex-grow max-w-6xl w-full mx-auto p-6 space-y-6">
+            
+            <!-- Welcome Identity Banner Row -->
+            <div class="bg-gradient-to-r from-emerald-950 to-brand-green text-white p-6 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                <div>
+                    <span class="bg-brand-gold text-neutral-900 text-[9px] uppercase tracking-widest font-black px-2 py-0.5 rounded">Verified Co-Owner</span>
+                    <h2 id="mportal-welcome-name" class="text-2xl font-black mt-1">N/A Account Holder</h2>
+                    <p class="text-xs text-slate-300 font-mono mt-0.5">Index Sequence: <span id="mportal-welcome-no" class="text-brand-gold">IMW-2026-0000</span> | Status: <span class="text-emerald-400 font-bold">Active Matrix Account</span></p>
+                </div>
+                <button onclick="exitSession()" class="text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-xl text-white cursor-pointer transition">Terminate Session Context</button>
+            </div>
+
+            <!-- THE MEMBER DASHBOARD TRACKING MATRICES -->
+            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-slate-900 font-sans">
+                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Savings</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
+                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Wallet</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
+                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Active Credit</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
+                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">Loan Eligibility</span><h4 class="text-lg font-black mt-1 text-brand-green">KES 0.00</h4></div>
+                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Contributions</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
+            </div>
+
+            <!-- COMPREHENSIVE TAB LAYOUT SPLIT STACKS FOR MEMBERS -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Left Main Desk Section: History Logs and Statements -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="bg-white p-5 rounded-2xl border space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-900"><i class="fa-solid fa-list-check text-brand-green mr-2"></i>My Comprehensive Statements Ledger</h3>
+                        <div class="flex gap-2">
+                            <button onclick="alert('Generating Complete Personal Savings Statement: Zero Rows')" class="p-2 border rounded bg-slate-50 text-[11px] font-bold cursor-pointer hover:bg-slate-100">Savings Growth</button>
+                            <button onclick="alert('Generating Credit Liability Breakdown: Zero Rows')" class="p-2 border rounded bg-slate-50 text-[11px] font-bold cursor-pointer hover:bg-slate-100">Loan Status Report</button>
+                            <button onclick="alert('Generating Micro Transactions Ledger Logs: Zero Rows')" class="p-2 border rounded bg-slate-50 text-[11px] font-bold cursor-pointer hover:bg-slate-100">Transaction History</button>
+                        </div>
+                        <div class="border border-dashed p-8 rounded-xl text-center text-xs text-gray-400 font-medium">
+                            No ledger history rows recorded for your index identifier node. All variables read absolute zero values.
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border space-y-3">
+                        <h3 class="font-bold text-xs uppercase tracking-wider text-slate-900"><i class="fa-solid fa-circle-info text-brand-gold mr-2"></i>SACCO Information & Policy Terms</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed">All active credit distributions within Imara Wealth SACCO follow a calculation model based on a maximum limit of **3 times your current accumulated savings allocation** at an interest structure index of **10% per annum**.</p>
+                    </div>
+                </div>
+
+                <!-- Right Stack Action Section: Apply, Notifications, Security Parameters -->
+                <div class="space-y-6">
+                    <!-- Dynamic Loan Calculator Sandbox Box -->
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-sm space-y-4">
+                        <div>
+                            <h3 class="font-bold text-sm text-brand-gold flex items-center"><i class="fa-solid fa-calculator mr-2"></i>Credit Application Console</h3>
+                            <p class="text-[10px] text-slate-400 mt-0.5">Calculated Max Allowed Limit: <span class="text-emerald-400 font-bold">KES 0.00</span></p>
+                        </div>
+                        <form onsubmit="event.preventDefault(); alert('Submission Error: Application threshold denied. Total available credit allocation is KES 0.00 based on zero savings baseline balance.');" class="space-y-3 text-xs">
+                            <div>
+                                <label class="block text-slate-300 font-medium">Desired Principal Loan Amount</label>
+                                <input type="number" placeholder="KES 0.00" disabled class="w-full p-2.5 mt-1 bg-slate-800 border border-slate-700 rounded-lg text-white font-bold outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 font-medium">Repayment Term Window</label>
+                                <select disabled class="w-full p-2.5 mt-1 bg-slate-800 border border-slate-700 rounded-lg text-white font-medium outline-none">
+                                    <option>12 Calendar Months</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="w-full bg-brand-gold text-slate-900 font-black py-2.5 rounded-lg text-xs uppercase cursor-not-allowed opacity-50">Submit Loan Request File</button>
+                        </form>
+                    </div>
+
+                    <!-- Security Verification Node & Alerts Box -->
+                    <div class="bg-white p-5 rounded-2xl border space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">System Notification Stream</h4>
+                        <div class="text-[11px] p-3 bg-blue-50 text-blue-900 border rounded-lg font-medium">
+                            <i class="fa-solid fa-circle-check mr-2"></i>Welcome! Profile successfully provisioned within clean environment state.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER DESIGN -->
+    <footer class="bg-slate-900 text-slate-400 text-[11px] border-t border-slate-800 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <p>&copy; 2026 Imara Wealth SACCO Society Ltd. All administrative systems running in clean deployment state.</p>
+            <p class="font-mono text-slate-500">Core Engine Architecture: v2.0.26-Zeroed</p>
+        </div>
+    </footer>
+
+    <!-- DYNAMIC CONTROLLER JAVASCRIPT BLOCK Engine -->
+    <script>
+        // CORE GLOBAL MEMORY STRUCTURE LAYOUTS (STRICTLY CONFIGURED TO ABSOLUTE ZEROS)
+        let sessionMode = null; // 'admin' or 'member'
+        let systemActiveAdminTab = "summary";
+        
+        // Pristine Database Mappings
+        let records = {
+            members: [],
+            savingsLedger: [],
+            loanRegistry: [],
+            auditTrail: [],
+            walletTransactions: []
+        };
+
+        // NAVIGATION SWITCHER ROUTING
+        function routeToGlobal(targetView) {
+            document.getElementById('global-landing-view').classList.add('hidden');
+            document.getElementById('global-auth-view').classList.add('hidden');
+            document.getElementById('global-admin-view').classList.add('hidden');
+            document.getElementById('global-member-view').classList.add('hidden');
+
+            if (targetView === 'landing') {
+                document.getElementById('global-landing-view').classList.remove('hidden');
+            } else if (targetView === 'auth') {
+                document.getElementById('global-auth-view').classList.remove('hidden');
+            } else if (targetView === 'admin') {
+                document.getElementById('global-admin-view').classList.remove('hidden');
+            } else if (targetView === 'member') {
+                document.getElementById('global-member-view').classList.remove('hidden');
+            }
+        }
+
+        function openPortalGateway(type) {
+            sessionMode = type;
+            document.getElementById('authPortalTitle').innerText = `${type} Authentication Portal`;
+            document.getElementById('authIdentifier').value = type === 'admin' ? 'admin@imarastaff.com' : 'IMW-2026-0001';
+            document.getElementById('authKey').value = '000000';
+            routeToGlobal('auth');
+        }
+
+        function returnToWorkspace() {
+            if (sessionMode) {
+                routeToGlobal(sessionMode);
+            } else {
+                openPortalGateway('admin');
+            }
+        }
+
+        function authenticateSession() {
+            const workspaceBtn = document.getElementById('workspaceSessionBtn');
+            if (sessionMode === 'admin') {
+                workspaceBtn.innerHTML = `<i class="fa-solid fa-gauge mr-1.5"></i>Admin Workspace`;
+                routeToGlobal('admin');
+                switchAdminTab('summary');
+            } else {
+                workspaceBtn.innerHTML = `<i class="fa-solid fa-user mr-1.5"></i>Member Profile`;
+                document.getElementById('mportal-welcome-name').innerText = "Jane Wanjiku Mwangi";
+                document.getElementById('mportal-welcome-no').innerText = "IMW-2026-0001";
+                routeToGlobal('member');
+            }
+        }
+
+        function exitSession() {
+            sessionMode = null;
+            const workspaceBtn = document.getElementById('workspaceSessionBtn');
+            workspaceBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1.5"></i>Portal Gateway`;
+            routeToGlobal('landing');
+        }
+
+        // ADMINISTRATIVE SUB-TAB ROUTING CONTROLLER Engine
+        function switchAdminTab(targetTabId) {
+            document.querySelectorAll('.admin-tab-content').forEach(element => element.classList.add('hidden'));
+            document.querySelectorAll('[id^="tabBtn-"]').forEach(btn => btn.classList.remove('sidebar-btn-active', 'text-white'));
+            
+            const targetElement = document.getElementById(`adminTab-${targetTabId}`);
+            const targetButton = document.getElementById(`tabBtn-${targetTabId}`);
+            
+            if (targetElement) targetElement.classList.remove('hidden');
+            if (targetButton) targetButton.classList.add('sidebar-btn-active', 'text-white');
+            
+            systemActiveAdminTab = targetTabId;
+        }
+
+        // MEMBERS GENERATOR INTERACTION (SANDBOX MODAL FALLBACK SIMULATOR)
+        function triggerMemberProvision() {
+            let fullName = prompt("Enter Full Legal Name of registering applicant:");
+            if (!fullName) return;
+            let idNo = prompt("Enter National ID / Passport Identification String:");
+            let phone = prompt("Enter Active Communication Phone Number Line:");
+            
+            // Build absolute pristine blank state record for new registration simulation
+            let memberIndex = records.members.length + 1;
+            let formattedId = `IMW-2026-${String(memberIndex).padStart(4, '0')}`;
+            
+            let dummyRecord = {
+                idCode: formattedId,
+                name: fullName,
+                phone: phone || "N/A",
+                idNo: idNo || "N/A",
+                regDate: "2026-06-28",
+                savings: 0.00,
+                loan: 0.00,
+                status: "Active"
+            };
+            
+            records.members.push(dummyRecord);
+            syncRenderedMembersTable();
+        }
+
+        function syncRenderedMembersTable() {
+            const tableBody = document.getElementById('tbody-admin-members');
+            document.getElementById('mcard-members').innerText = records.members.length;
+            
+            if (records.members.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-gray-400 font-medium">No corporate cooperative members registered in system. All arrays zeroed out.</td></tr>`;
+                return;
+            }
+            
+            tableBody.innerHTML = records.members.map(m => `
+                <tr class="hover:bg-slate-50 transition border-b">
+                    <td class="p-3 font-mono font-bold text-brand-green">${m.idCode}</td>
+                    <td class="p-3 font-semibold text-slate-900">${m.name}</td>
+                    <td class="p-3">${m.phone} <br><span class="text-gray-400 font-mono text-[10px]">ID: ${m.idNo}</span></td>
+                    <td class="p-3 text-gray-500">${m.regDate}</td>
+                    <td class="p-3 font-bold text-slate-900">KES ${m.savings.toFixed(2)}</td>
+                    <td class="p-3 font-bold text-slate-900">KES ${m.loan.toFixed(2)}</td>
+                    <td class="p-3"><span class="bg-emerald-100 text-emerald-900 font-black px-2 py-0.5 rounded text-[10px]">${m.status}</span></td>
+                    <td class="p-3 text-right space-x-2">
+                        <button onclick="alert('Modification Protocol Triggered for sequence node ${m.idCode}')" class="text-blue-600 font-bold hover:underline cursor-pointer">Edit</button>
+                        <button onclick="alert('Deactivation safety parameters verification failed. Zero account matrix records do not require force purging.')" class="text-red-600 font-bold hover:underline cursor-pointer">Deactivate</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
