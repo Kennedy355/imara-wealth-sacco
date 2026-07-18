@@ -111,90 +111,19 @@
                     </div>
                     <button onclick="exitSession()" class="text-[10px] bg-red-950 border border-red-900 text-red-400 px-2 py-1 rounded">Exit</button>
                 </div>
-                <nav class="flex-grow p-2 space-y-1 overflow-y-auto">
-                    <button onclick="switchAdminTab('summary')" id="tabBtn-summary" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-chart-pie w-4"></i><span>1. Dashboard Summary</span></button>
-                    <button onclick="switchAdminTab('members')" id="tabBtn-members" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-users w-4"></i><span>2. Member Management</span></button>
-                    <button onclick="switchAdminTab('savings')" id="tabBtn-savings" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-piggy-bank w-4"></i><span>3. Savings Portfolio</span></button>
-                    <button onclick="switchAdminTab('wallet')" id="tabBtn-wallet" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-wallet w-4"></i><span>4. Wallet & Cash</span></button>
-                    <button onclick="switchAdminTab('loans')" id="tabBtn-loans" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-file-invoice-dollar w-4"></i><span>5. Loan Processing</span></button>
-                    <button onclick="switchAdminTab('repayments')" id="tabBtn-repayments" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-hand-holding-dollar w-4"></i><span>6. Repayments Ledger</span></button>
-                    <button onclick="switchAdminTab('interest')" id="tabBtn-interest" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-percent w-4"></i><span>7. Interest Matrix</span></button>
-                    <button onclick="switchAdminTab('calendar')" id="tabBtn-calendar" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-calendar-days w-4"></i><span>8. SACCO Calendar</span></button>
-                    <button onclick="switchAdminTab('reports')" id="tabBtn-reports" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-print w-4"></i><span>9. Business Reports</span></button>
-                    <button onclick="switchAdminTab('adminmgt')" id="tabBtn-adminmgt" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-user-shield w-4"></i><span>10. System Operators</span></button>
-                    <button onclick="switchAdminTab('alerts')" id="tabBtn-alerts" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-bell w-4"></i><span>11. Operational Alerts</span></button>
-                    <button onclick="switchAdminTab('audit')" id="tabBtn-audit" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-fingerprint w-4"></i><span>12. System Audit Trail</span></button>
-                    <button onclick="switchAdminTab('settings')" id="tabBtn-settings" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid fa-sliders w-4"></i><span>13. System Settings</span></button>
-                </nav>
+                <nav id="adminSidebarNav" class="flex-grow p-2 space-y-1 overflow-y-auto"></nav>
             </aside>
 
             <!-- Main Work Desk Pane -->
             <section class="flex-grow p-6 space-y-6 max-w-7xl mx-auto w-full overflow-y-auto">
                 
-                <!-- TOP 8 CRITICAL ANALYTICS METRIC DASHBOARD MAIN CARDS -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Members</span>
-                        <h4 id="mcard-members" class="text-xl font-black text-slate-900 mt-1">0</h4>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Total Savings</span>
-                        <h4 id="mcard-savings" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Wallet Balance</span>
-                        <h4 id="mcard-wallet" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Active Loans</span>
-                        <h4 id="mcard-actloans" class="text-xl font-black text-slate-900 mt-1">0</h4>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Loan Balance</span>
-                        <h4 id="mcard-loanbal" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Interest Earned</span>
-                        <h4 id="mcard-interest" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Pending Requests</span>
-                        <h4 id="mcard-pending" class="text-xl font-black text-slate-900 mt-1">0</h4>
-                    </div>
-                    <div class="bg-white p-4 rounded-xl border shadow-xs">
-                        <span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">Monthly Contributions</span>
-                        <h4 id="mcard-mcont" class="text-xl font-black text-slate-900 mt-1">KES 0.00</h4>
-                    </div>
-                </div>
+                <!-- TOP 8 CRITICAL ANALYTICS METRIC DASHBOARD MAIN CARDS (rendered from METRIC_CARDS) -->
+                <div id="metricCardGrid" class="grid grid-cols-2 md:grid-cols-4 gap-4"></div>
 
                 <!-- ==================== SUB-TAB 1: COMPLETE SUMMARY PANELS ==================== -->
                 <div id="adminTab-summary" class="admin-tab-content space-y-6">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
-                            <p class="text-[10px] uppercase text-slate-400 font-bold">New Members This Month</p>
-                            <p class="text-2xl font-black text-brand-gold">0</p>
-                        </div>
-                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
-                            <p class="text-[10px] uppercase text-slate-400 font-bold">Total Repayments Received</p>
-                            <p class="text-2xl font-black text-emerald-400">KES 0.00</p>
-                        </div>
-                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
-                            <p class="text-[10px] uppercase text-slate-400 font-bold">Defaulted/Overdue Loans</p>
-                            <p class="text-2xl font-black text-rose-500">0</p>
-                        </div>
-                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
-                            <p class="text-[10px] uppercase text-slate-400 font-bold">SACCO Net Profit Earnings</p>
-                            <p class="text-2xl font-black text-emerald-400">KES 0.00</p>
-                        </div>
-                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
-                            <p class="text-[10px] uppercase text-slate-400 font-bold">Total Outstanding Loans</p>
-                            <p class="text-2xl font-black text-amber-500">KES 0.00</p>
-                        </div>
-                        <div class="bg-slate-900 text-white p-4 rounded-xl space-y-1">
-                            <p class="text-[10px] uppercase text-slate-400 font-bold">Active Institutional Status</p>
-                            <p class="text-2xl font-black text-white">0% Active</p>
-                        </div>
-                    </div>
+                    <!-- Summary tiles rendered from SUMMARY_TILES -->
+                    <div id="summaryTileGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="bg-white p-4 rounded-xl border shadow-xs h-64 flex flex-col justify-between">
@@ -430,14 +359,8 @@
                 <button onclick="exitSession()" class="text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/20 px-4 py-2 rounded-xl text-white cursor-pointer transition">Terminate Session Context</button>
             </div>
 
-            <!-- THE MEMBER DASHBOARD TRACKING MATRICES -->
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-4 text-slate-900 font-sans">
-                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Savings</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
-                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Wallet</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
-                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Active Credit</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
-                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">Loan Eligibility</span><h4 class="text-lg font-black mt-1 text-brand-green">KES 0.00</h4></div>
-                <div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">My Contributions</span><h4 class="text-lg font-black mt-1 text-slate-900">KES 0.00</h4></div>
-            </div>
+            <!-- THE MEMBER DASHBOARD TRACKING MATRICES (rendered from MEMBER_MATRICES) -->
+            <div id="memberMatrixGrid" class="grid grid-cols-2 md:grid-cols-5 gap-4 text-slate-900 font-sans"></div>
 
             <!-- COMPREHENSIVE TAB LAYOUT SPLIT STACKS FOR MEMBERS -->
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -523,29 +446,112 @@
             walletTransactions: []
         };
 
-        // NAVIGATION SWITCHER ROUTING
-        function routeToGlobal(targetView) {
-            document.getElementById('global-landing-view').classList.add('hidden');
-            document.getElementById('global-auth-view').classList.add('hidden');
-            document.getElementById('global-admin-view').classList.add('hidden');
-            document.getElementById('global-member-view').classList.add('hidden');
+        // ---------------------------------------------------------------------
+        // SHARED DOM UTILITIES
+        // ---------------------------------------------------------------------
+        const byId = (id) => document.getElementById(id);
 
-            if (targetView === 'landing') {
-                document.getElementById('global-landing-view').classList.remove('hidden');
-            } else if (targetView === 'auth') {
-                document.getElementById('global-auth-view').classList.remove('hidden');
-            } else if (targetView === 'admin') {
-                document.getElementById('global-admin-view').classList.remove('hidden');
-            } else if (targetView === 'member') {
-                document.getElementById('global-member-view').classList.remove('hidden');
-            }
+        // Render a list of data items into a mount element using a template fn.
+        function renderInto(mountId, items, templateFn) {
+            const mount = byId(mountId);
+            if (mount) mount.innerHTML = items.map(templateFn).join('');
+        }
+
+        // Toggle .hidden on all matching views, then reveal a single one.
+        function showOnly(ids, activeId) {
+            ids.forEach((id) => {
+                const el = byId(id);
+                if (el) el.classList.toggle('hidden', id !== activeId);
+            });
+        }
+
+        // ---------------------------------------------------------------------
+        // DATA-DRIVEN CONFIG FOR REPEATED UI BLOCKS
+        // ---------------------------------------------------------------------
+        const SIDEBAR_TABS = [
+            { tab: 'summary',    icon: 'fa-chart-pie',           label: '1. Dashboard Summary' },
+            { tab: 'members',    icon: 'fa-users',               label: '2. Member Management' },
+            { tab: 'savings',    icon: 'fa-piggy-bank',          label: '3. Savings Portfolio' },
+            { tab: 'wallet',     icon: 'fa-wallet',              label: '4. Wallet & Cash' },
+            { tab: 'loans',      icon: 'fa-file-invoice-dollar', label: '5. Loan Processing' },
+            { tab: 'repayments', icon: 'fa-hand-holding-dollar', label: '6. Repayments Ledger' },
+            { tab: 'interest',   icon: 'fa-percent',             label: '7. Interest Matrix' },
+            { tab: 'calendar',   icon: 'fa-calendar-days',       label: '8. SACCO Calendar' },
+            { tab: 'reports',    icon: 'fa-print',               label: '9. Business Reports' },
+            { tab: 'adminmgt',   icon: 'fa-user-shield',         label: '10. System Operators' },
+            { tab: 'alerts',     icon: 'fa-bell',                label: '11. Operational Alerts' },
+            { tab: 'audit',      icon: 'fa-fingerprint',         label: '12. System Audit Trail' },
+            { tab: 'settings',   icon: 'fa-sliders',             label: '13. System Settings' }
+        ];
+
+        const METRIC_CARDS = [
+            { id: 'mcard-members',  label: 'Members',               value: '0' },
+            { id: 'mcard-savings',  label: 'Total Savings',         value: 'KES 0.00' },
+            { id: 'mcard-wallet',   label: 'Wallet Balance',        value: 'KES 0.00' },
+            { id: 'mcard-actloans', label: 'Active Loans',          value: '0' },
+            { id: 'mcard-loanbal',  label: 'Loan Balance',          value: 'KES 0.00' },
+            { id: 'mcard-interest', label: 'Interest Earned',       value: 'KES 0.00' },
+            { id: 'mcard-pending',  label: 'Pending Requests',      value: '0' },
+            { id: 'mcard-mcont',    label: 'Monthly Contributions', value: 'KES 0.00' }
+        ];
+
+        const SUMMARY_TILES = [
+            { label: 'New Members This Month',       value: '0',         valueClass: 'text-brand-gold' },
+            { label: 'Total Repayments Received',    value: 'KES 0.00',  valueClass: 'text-emerald-400' },
+            { label: 'Defaulted/Overdue Loans',     value: '0',         valueClass: 'text-rose-500' },
+            { label: 'SACCO Net Profit Earnings',    value: 'KES 0.00',  valueClass: 'text-emerald-400' },
+            { label: 'Total Outstanding Loans',      value: 'KES 0.00',  valueClass: 'text-amber-500' },
+            { label: 'Active Institutional Status',  value: '0% Active', valueClass: 'text-white' }
+        ];
+
+        const MEMBER_MATRICES = [
+            { label: 'My Savings',       value: 'KES 0.00', valueClass: 'text-slate-900' },
+            { label: 'My Wallet',        value: 'KES 0.00', valueClass: 'text-slate-900' },
+            { label: 'My Active Credit', value: 'KES 0.00', valueClass: 'text-slate-900' },
+            { label: 'Loan Eligibility', value: 'KES 0.00', valueClass: 'text-brand-green' },
+            { label: 'My Contributions', value: 'KES 0.00', valueClass: 'text-slate-900' }
+        ];
+
+        // ---------------------------------------------------------------------
+        // SHARED TEMPLATES FOR REPEATED UI BLOCKS
+        // ---------------------------------------------------------------------
+        const sidebarTabTpl = ({ tab, icon, label }) =>
+            `<button onclick="switchAdminTab('${tab}')" id="tabBtn-${tab}" class="w-full text-left p-3 rounded-lg font-semibold flex items-center space-x-2"><i class="fa-solid ${icon} w-4"></i><span>${label}</span></button>`;
+
+        const metricCardTpl = ({ id, label, value }) =>
+            `<div class="bg-white p-4 rounded-xl border shadow-xs"><span class="text-[10px] uppercase tracking-wider text-gray-400 font-bold">${label}</span><h4 id="${id}" class="text-xl font-black text-slate-900 mt-1">${value}</h4></div>`;
+
+        const summaryTileTpl = ({ label, value, valueClass }) =>
+            `<div class="bg-slate-900 text-white p-4 rounded-xl space-y-1"><p class="text-[10px] uppercase text-slate-400 font-bold">${label}</p><p class="text-2xl font-black ${valueClass}">${value}</p></div>`;
+
+        const memberMatrixTpl = ({ label, value, valueClass }) =>
+            `<div class="bg-white p-4 border rounded-xl shadow-xs"><span class="text-[10px] text-gray-400 font-bold uppercase block">${label}</span><h4 class="text-lg font-black mt-1 ${valueClass}">${value}</h4></div>`;
+
+        function renderStaticUI() {
+            renderInto('adminSidebarNav', SIDEBAR_TABS, sidebarTabTpl);
+            renderInto('metricCardGrid', METRIC_CARDS, metricCardTpl);
+            renderInto('summaryTileGrid', SUMMARY_TILES, summaryTileTpl);
+            renderInto('memberMatrixGrid', MEMBER_MATRICES, memberMatrixTpl);
+        }
+
+        // ---------------------------------------------------------------------
+        // NAVIGATION SWITCHER ROUTING
+        // ---------------------------------------------------------------------
+        const GLOBAL_VIEWS = ['landing', 'auth', 'admin', 'member'];
+
+        function routeToGlobal(targetView) {
+            showOnly(GLOBAL_VIEWS.map((v) => `global-${v}-view`), `global-${targetView}-view`);
+        }
+
+        function setWorkspaceButton(icon, label) {
+            byId('workspaceSessionBtn').innerHTML = `<i class="fa-solid ${icon} mr-1.5"></i>${label}`;
         }
 
         function openPortalGateway(type) {
             sessionMode = type;
-            document.getElementById('authPortalTitle').innerText = `${type} Authentication Portal`;
-            document.getElementById('authIdentifier').value = type === 'admin' ? 'admin@imarastaff.com' : 'IMW-2026-0001';
-            document.getElementById('authKey').value = '000000';
+            byId('authPortalTitle').innerText = `${type} Authentication Portal`;
+            byId('authIdentifier').value = type === 'admin' ? 'admin@imarastaff.com' : 'IMW-2026-0001';
+            byId('authKey').value = '000000';
             routeToGlobal('auth');
         }
 
@@ -558,23 +564,21 @@
         }
 
         function authenticateSession() {
-            const workspaceBtn = document.getElementById('workspaceSessionBtn');
             if (sessionMode === 'admin') {
-                workspaceBtn.innerHTML = `<i class="fa-solid fa-gauge mr-1.5"></i>Admin Workspace`;
+                setWorkspaceButton('fa-gauge', 'Admin Workspace');
                 routeToGlobal('admin');
                 switchAdminTab('summary');
             } else {
-                workspaceBtn.innerHTML = `<i class="fa-solid fa-user mr-1.5"></i>Member Profile`;
-                document.getElementById('mportal-welcome-name').innerText = "Jane Wanjiku Mwangi";
-                document.getElementById('mportal-welcome-no').innerText = "IMW-2026-0001";
+                setWorkspaceButton('fa-user', 'Member Profile');
+                byId('mportal-welcome-name').innerText = "Jane Wanjiku Mwangi";
+                byId('mportal-welcome-no').innerText = "IMW-2026-0001";
                 routeToGlobal('member');
             }
         }
 
         function exitSession() {
             sessionMode = null;
-            const workspaceBtn = document.getElementById('workspaceSessionBtn');
-            workspaceBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1.5"></i>Portal Gateway`;
+            setWorkspaceButton('fa-right-to-bracket', 'Portal Gateway');
             routeToGlobal('landing');
         }
 
@@ -583,8 +587,8 @@
             document.querySelectorAll('.admin-tab-content').forEach(element => element.classList.add('hidden'));
             document.querySelectorAll('[id^="tabBtn-"]').forEach(btn => btn.classList.remove('sidebar-btn-active', 'text-white'));
             
-            const targetElement = document.getElementById(`adminTab-${targetTabId}`);
-            const targetButton = document.getElementById(`tabBtn-${targetTabId}`);
+            const targetElement = byId(`adminTab-${targetTabId}`);
+            const targetButton = byId(`tabBtn-${targetTabId}`);
             
             if (targetElement) targetElement.classList.remove('hidden');
             if (targetButton) targetButton.classList.add('sidebar-btn-active', 'text-white');
@@ -619,8 +623,8 @@
         }
 
         function syncRenderedMembersTable() {
-            const tableBody = document.getElementById('tbody-admin-members');
-            document.getElementById('mcard-members').innerText = records.members.length;
+            const tableBody = byId('tbody-admin-members');
+            byId('mcard-members').innerText = records.members.length;
             
             if (records.members.length === 0) {
                 tableBody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-gray-400 font-medium">No corporate cooperative members registered in system. All arrays zeroed out.</td></tr>`;
@@ -643,6 +647,9 @@
                 </tr>
             `).join('');
         }
+
+        // Bootstrap the data-driven UI blocks on load.
+        renderStaticUI();
     </script>
 </body>
 </html>
