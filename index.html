@@ -523,29 +523,73 @@
             walletTransactions: []
         };
 
-        // NAVIGATION SWITCHER ROUTING
-        function routeToGlobal(targetView) {
-            document.getElementById('global-landing-view').classList.add('hidden');
-            document.getElementById('global-auth-view').classList.add('hidden');
-            document.getElementById('global-admin-view').classList.add('hidden');
-            document.getElementById('global-member-view').classList.add('hidden');
-
-            if (targetView === 'landing') {
-                document.getElementById('global-landing-view').classList.remove('hidden');
-            } else if (targetView === 'auth') {
-                document.getElementById('global-auth-view').classList.remove('hidden');
-            } else if (targetView === 'admin') {
-                document.getElementById('global-admin-view').classList.remove('hidden');
-            } else if (targetView === 'member') {
-                document.getElementById('global-member-view').classList.remove('hidden');
+        // ERROR-HANDLING UTILITIES
+        // Resolve a required DOM node, failing loudly instead of returning null
+        // and causing an obscure TypeError further down the call stack.
+        function getEl(id) {
+            const el = document.getElementById(id);
+            if (!el) {
+                throw new Error(`Required UI element "#${id}" was not found in the document.`);
             }
+            return el;
+        }
+
+        // Surface an error to the operator instead of letting it die silently
+        // in the console, while preserving the full detail for debugging.
+        function reportError(context, err) {
+            console.error(`[Imara] Failed while ${context}:`, err);
+            const detail = err && err.message ? err.message : String(err);
+            alert(`A system error occurred while ${context}.\n\nDetails: ${detail}`);
+        }
+
+        // Wrap an event handler so thrown errors are reported to the operator
+        // and propagated to the console rather than swallowed by the DOM.
+        function guard(context, fn) {
+            return function (...args) {
+                try {
+                    return fn.apply(this, args);
+                } catch (err) {
+                    // Report only once even when guarded functions call each
+                    // other, then re-throw so the error still propagates.
+                    if (!err.__reported) {
+                        if (err && typeof err === 'object') err.__reported = true;
+                        reportError(context, err);
+                    }
+                    throw err;
+                }
+            };
+        }
+
+        // Coerce a monetary value to a 2-decimal string, failing loudly on
+        // non-numeric input instead of throwing an opaque "toFixed is not a
+        // function" error during table rendering.
+        function formatKes(amount) {
+            const value = Number(amount);
+            if (!Number.isFinite(value)) {
+                throw new Error(`Invalid monetary amount "${amount}"; expected a finite number.`);
+            }
+            return value.toFixed(2);
+        }
+
+        // NAVIGATION SWITCHER ROUTING
+        const VALID_VIEWS = ['landing', 'auth', 'admin', 'member'];
+        function routeToGlobal(targetView) {
+            if (!VALID_VIEWS.includes(targetView)) {
+                throw new Error(`Unknown navigation target "${targetView}". Expected one of: ${VALID_VIEWS.join(', ')}.`);
+            }
+
+            VALID_VIEWS.forEach(view => getEl(`global-${view}-view`).classList.add('hidden'));
+            getEl(`global-${targetView}-view`).classList.remove('hidden');
         }
 
         function openPortalGateway(type) {
+            if (type !== 'admin' && type !== 'member') {
+                throw new Error(`Unknown portal type "${type}". Expected "admin" or "member".`);
+            }
             sessionMode = type;
-            document.getElementById('authPortalTitle').innerText = `${type} Authentication Portal`;
-            document.getElementById('authIdentifier').value = type === 'admin' ? 'admin@imarastaff.com' : 'IMW-2026-0001';
-            document.getElementById('authKey').value = '000000';
+            getEl('authPortalTitle').innerText = `${type} Authentication Portal`;
+            getEl('authIdentifier').value = type === 'admin' ? 'admin@imarastaff.com' : 'IMW-2026-0001';
+            getEl('authKey').value = '000000';
             routeToGlobal('auth');
         }
 
@@ -558,69 +602,86 @@
         }
 
         function authenticateSession() {
-            const workspaceBtn = document.getElementById('workspaceSessionBtn');
+            const identifier = getEl('authIdentifier').value.trim();
+            const accessKey = getEl('authKey').value;
+            if (!identifier || !accessKey) {
+                alert('Please provide both an access identifier and a secure access key.');
+                return;
+            }
+
+            const workspaceBtn = getEl('workspaceSessionBtn');
             if (sessionMode === 'admin') {
                 workspaceBtn.innerHTML = `<i class="fa-solid fa-gauge mr-1.5"></i>Admin Workspace`;
                 routeToGlobal('admin');
                 switchAdminTab('summary');
             } else {
                 workspaceBtn.innerHTML = `<i class="fa-solid fa-user mr-1.5"></i>Member Profile`;
-                document.getElementById('mportal-welcome-name').innerText = "Jane Wanjiku Mwangi";
-                document.getElementById('mportal-welcome-no').innerText = "IMW-2026-0001";
+                getEl('mportal-welcome-name').innerText = "Jane Wanjiku Mwangi";
+                getEl('mportal-welcome-no').innerText = "IMW-2026-0001";
                 routeToGlobal('member');
             }
         }
 
         function exitSession() {
             sessionMode = null;
-            const workspaceBtn = document.getElementById('workspaceSessionBtn');
+            const workspaceBtn = getEl('workspaceSessionBtn');
             workspaceBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket mr-1.5"></i>Portal Gateway`;
             routeToGlobal('landing');
         }
 
         // ADMINISTRATIVE SUB-TAB ROUTING CONTROLLER Engine
         function switchAdminTab(targetTabId) {
+            // Fail loudly on an unknown tab instead of silently leaving a blank
+            // pane with no active navigation highlight.
+            const targetElement = getEl(`adminTab-${targetTabId}`);
+            const targetButton = getEl(`tabBtn-${targetTabId}`);
+
             document.querySelectorAll('.admin-tab-content').forEach(element => element.classList.add('hidden'));
             document.querySelectorAll('[id^="tabBtn-"]').forEach(btn => btn.classList.remove('sidebar-btn-active', 'text-white'));
-            
-            const targetElement = document.getElementById(`adminTab-${targetTabId}`);
-            const targetButton = document.getElementById(`tabBtn-${targetTabId}`);
-            
-            if (targetElement) targetElement.classList.remove('hidden');
-            if (targetButton) targetButton.classList.add('sidebar-btn-active', 'text-white');
-            
+
+            targetElement.classList.remove('hidden');
+            targetButton.classList.add('sidebar-btn-active', 'text-white');
+
             systemActiveAdminTab = targetTabId;
         }
 
         // MEMBERS GENERATOR INTERACTION (SANDBOX MODAL FALLBACK SIMULATOR)
         function triggerMemberProvision() {
             let fullName = prompt("Enter Full Legal Name of registering applicant:");
-            if (!fullName) return;
+            if (fullName === null) return; // operator cancelled the dialog
+            fullName = fullName.trim();
+            if (!fullName) {
+                alert('A full legal name is required to register a member.');
+                return;
+            }
+
             let idNo = prompt("Enter National ID / Passport Identification String:");
+            if (idNo === null) return;
             let phone = prompt("Enter Active Communication Phone Number Line:");
-            
+            if (phone === null) return;
+
             // Build absolute pristine blank state record for new registration simulation
             let memberIndex = records.members.length + 1;
             let formattedId = `IMW-2026-${String(memberIndex).padStart(4, '0')}`;
-            
+
             let dummyRecord = {
                 idCode: formattedId,
                 name: fullName,
-                phone: phone || "N/A",
-                idNo: idNo || "N/A",
+                phone: phone.trim() || "N/A",
+                idNo: idNo.trim() || "N/A",
                 regDate: "2026-06-28",
                 savings: 0.00,
                 loan: 0.00,
                 status: "Active"
             };
-            
+
             records.members.push(dummyRecord);
             syncRenderedMembersTable();
         }
 
         function syncRenderedMembersTable() {
-            const tableBody = document.getElementById('tbody-admin-members');
-            document.getElementById('mcard-members').innerText = records.members.length;
+            const tableBody = getEl('tbody-admin-members');
+            getEl('mcard-members').innerText = records.members.length;
             
             if (records.members.length === 0) {
                 tableBody.innerHTML = `<tr><td colspan="8" class="p-8 text-center text-gray-400 font-medium">No corporate cooperative members registered in system. All arrays zeroed out.</td></tr>`;
@@ -633,8 +694,8 @@
                     <td class="p-3 font-semibold text-slate-900">${m.name}</td>
                     <td class="p-3">${m.phone} <br><span class="text-gray-400 font-mono text-[10px]">ID: ${m.idNo}</span></td>
                     <td class="p-3 text-gray-500">${m.regDate}</td>
-                    <td class="p-3 font-bold text-slate-900">KES ${m.savings.toFixed(2)}</td>
-                    <td class="p-3 font-bold text-slate-900">KES ${m.loan.toFixed(2)}</td>
+                    <td class="p-3 font-bold text-slate-900">KES ${formatKes(m.savings)}</td>
+                    <td class="p-3 font-bold text-slate-900">KES ${formatKes(m.loan)}</td>
                     <td class="p-3"><span class="bg-emerald-100 text-emerald-900 font-black px-2 py-0.5 rounded text-[10px]">${m.status}</span></td>
                     <td class="p-3 text-right space-x-2">
                         <button onclick="alert('Modification Protocol Triggered for sequence node ${m.idCode}')" class="text-blue-600 font-bold hover:underline cursor-pointer">Edit</button>
@@ -643,6 +704,18 @@
                 </tr>
             `).join('');
         }
+
+        // Route all inline (onclick) handlers through guard() so any thrown
+        // error is surfaced to the operator instead of being silently
+        // swallowed by the browser's event dispatch.
+        routeToGlobal = guard('navigating', routeToGlobal);
+        openPortalGateway = guard('opening the portal gateway', openPortalGateway);
+        returnToWorkspace = guard('returning to the workspace', returnToWorkspace);
+        authenticateSession = guard('authenticating the session', authenticateSession);
+        exitSession = guard('exiting the session', exitSession);
+        switchAdminTab = guard('switching the admin tab', switchAdminTab);
+        triggerMemberProvision = guard('registering a new member', triggerMemberProvision);
+        syncRenderedMembersTable = guard('rendering the members table', syncRenderedMembersTable);
     </script>
 </body>
 </html>
