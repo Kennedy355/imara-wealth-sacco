@@ -7,9 +7,9 @@
     <!-- Tailwind CSS Engine -->
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <!-- FontAwesome Vector Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Chart.js Engine -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <!-- Chart.js Engine (version pinned + SRI to mitigate CDN supply-chain risk) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" integrity="sha384-JUh163oCRItcbPme8pYnROHQMC6fNKTBWtRG3I3I0erJkzNgL7uxKlNwcrcFKeqF" crossorigin="anonymous"></script>
     <style>
         :root { --brand-green: #044322; --brand-gold: #D4AF37; --brand-gold-dark: #C5A028; }
         .bg-brand-green { background-color: var(--brand-green); }
@@ -523,6 +523,18 @@
             walletTransactions: []
         };
 
+        // Escape untrusted values before interpolating into HTML to prevent DOM-based XSS
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"'`]/g, ch => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+                "`": "&#96;"
+            }[ch]));
+        }
+
         // NAVIGATION SWITCHER ROUTING
         function routeToGlobal(targetView) {
             document.getElementById('global-landing-view').classList.add('hidden');
@@ -594,10 +606,24 @@
 
         // MEMBERS GENERATOR INTERACTION (SANDBOX MODAL FALLBACK SIMULATOR)
         function triggerMemberProvision() {
-            let fullName = prompt("Enter Full Legal Name of registering applicant:");
+            let fullName = (prompt("Enter Full Legal Name of registering applicant:") || "").trim();
             if (!fullName) return;
-            let idNo = prompt("Enter National ID / Passport Identification String:");
-            let phone = prompt("Enter Active Communication Phone Number Line:");
+            let idNo = (prompt("Enter National ID / Passport Identification String:") || "").trim();
+            let phone = (prompt("Enter Active Communication Phone Number Line:") || "").trim();
+
+            // Basic input validation before accepting a registration record
+            if (fullName.length > 120 || idNo.length > 40 || phone.length > 20) {
+                alert("Input exceeds allowed length. Please shorten and try again.");
+                return;
+            }
+            if (phone && !/^[+0-9()\-\s]{7,20}$/.test(phone)) {
+                alert("Phone number contains invalid characters.");
+                return;
+            }
+            if (idNo && !/^[A-Za-z0-9\-]{1,40}$/.test(idNo)) {
+                alert("ID / Passport string contains invalid characters.");
+                return;
+            }
             
             // Build absolute pristine blank state record for new registration simulation
             let memberIndex = records.members.length + 1;
@@ -629,15 +655,15 @@
             
             tableBody.innerHTML = records.members.map(m => `
                 <tr class="hover:bg-slate-50 transition border-b">
-                    <td class="p-3 font-mono font-bold text-brand-green">${m.idCode}</td>
-                    <td class="p-3 font-semibold text-slate-900">${m.name}</td>
-                    <td class="p-3">${m.phone} <br><span class="text-gray-400 font-mono text-[10px]">ID: ${m.idNo}</span></td>
-                    <td class="p-3 text-gray-500">${m.regDate}</td>
+                    <td class="p-3 font-mono font-bold text-brand-green">${escapeHtml(m.idCode)}</td>
+                    <td class="p-3 font-semibold text-slate-900">${escapeHtml(m.name)}</td>
+                    <td class="p-3">${escapeHtml(m.phone)} <br><span class="text-gray-400 font-mono text-[10px]">ID: ${escapeHtml(m.idNo)}</span></td>
+                    <td class="p-3 text-gray-500">${escapeHtml(m.regDate)}</td>
                     <td class="p-3 font-bold text-slate-900">KES ${m.savings.toFixed(2)}</td>
                     <td class="p-3 font-bold text-slate-900">KES ${m.loan.toFixed(2)}</td>
                     <td class="p-3"><span class="bg-emerald-100 text-emerald-900 font-black px-2 py-0.5 rounded text-[10px]">${m.status}</span></td>
                     <td class="p-3 text-right space-x-2">
-                        <button onclick="alert('Modification Protocol Triggered for sequence node ${m.idCode}')" class="text-blue-600 font-bold hover:underline cursor-pointer">Edit</button>
+                        <button onclick="alert('Modification Protocol Triggered for sequence node ${escapeHtml(m.idCode)}')" class="text-blue-600 font-bold hover:underline cursor-pointer">Edit</button>
                         <button onclick="alert('Deactivation safety parameters verification failed. Zero account matrix records do not require force purging.')" class="text-red-600 font-bold hover:underline cursor-pointer">Deactivate</button>
                     </td>
                 </tr>
